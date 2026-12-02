@@ -14,6 +14,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
@@ -55,13 +57,17 @@ fun AppDetailsScreen(
 ) {
     val state by viewModel.state.collectAsState()
 
-    // КЛЮЧЕВАЯ СТРОКА: передаем данные приложения в ViewModel
-    LaunchedEffect(app) {
-        viewModel.initContent(app)
+    // Передаем ID приложения в ViewModel, чтобы начать следить за БД
+    LaunchedEffect(app.id) {
+        if (app.id.isNotEmpty()) {
+            viewModel.initContent(app.id)
+        }
     }
 
-    // Определяем текущее состояние кнопки
+    // Определяем текущее состояние кнопки установки
     val currentInstallState = (state as? AppDetailsState.Content)?.installState ?: InstallState.NotInstalled
+    // Определяем текущее состояние вишлиста
+    val isInWishlist = (state as? AppDetailsState.Content)?.appDetails?.isInWishlist ?: false
 
     Scaffold(
         topBar = {
@@ -77,6 +83,20 @@ fun AppDetailsScreen(
                     }
                 },
                 actions = {
+                    // Иконка вишлиста (Сердечко)
+                    IconButton(onClick = { viewModel.toggleWishlist() }) {
+                        Icon(
+                            imageVector = if (isInWishlist) {
+                                Icons.Filled.Favorite // Закрашенное сердечко
+                            } else {
+                                Icons.Filled.FavoriteBorder // Пустое сердечко
+                            },
+                            contentDescription = "Добавить в избранное",
+                            tint = Color.White
+                        )
+                    }
+
+                    // Кнопка «Поделиться»
                     IconButton(onClick = onShareClick) {
                         Icon(
                             imageVector = Icons.Filled.Share,

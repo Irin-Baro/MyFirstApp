@@ -107,14 +107,12 @@ fun AppListItem(
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.fillMaxWidth()) {
-                // Название и рейтинг в одной строке
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = app.name,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    // Если рейтинг загружен — показываем звездочку
                     if (appUi.rating != null) {
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
